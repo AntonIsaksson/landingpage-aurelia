@@ -1,26 +1,19 @@
-import { type HTMLMotionProps } from "framer-motion";
-import { HeroVisual } from "@/components/sections/HeroVisual";
 import { MotionButton } from "@/components/ui/MotionButton";
 import { MotionCard } from "@/components/ui/MotionCard";
 import { Reveal } from "@/components/motion/Reveal";
 
-import { SplitText } from "@/components/motion/SplitText";
 import { Container } from "@/components/ui/Container";
 
 import { FeatureShowcase } from "@/components/sections/FeatureSchowcase";
 import { PricingSection } from "@/components/sections/PricingSection";
 
-import { MagneticWrap } from "@/components/motion/MagneticWrap";
 import { ShimmerUnderline } from "@/components/motion/ShimmerUnderline";
 import { TrustedLogos } from "@/components/sections/TrustedLogos";
 import { FeatureCardsSection } from "@/components/sections/FeatureCardsSection";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { SiteHeader } from "@/components/sections/SiteHeader";
 
-type Props = Omit<HTMLMotionProps<"div">, "ref"> & {
-  asChild?: boolean; // optional om du vill kunna rendera annan tagg senare
-};
-
-export default function Home({}: Props) {
+export default function Home() {
   return (
     <main className="min-h-screen">
       {/* Base background (subtil) */}
@@ -29,17 +22,7 @@ export default function Home({}: Props) {
       </div>
 
       {/* Nav */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[rgb(var(--bg))]/70 backdrop-blur">
-        <Container>
-          <div className="flex h-16 items-center justify-between">
-            <div className="text-sm font-semibold tracking-wide">AURELIA</div>
-            <div className="flex items-center gap-3">
-              <MotionButton variant="ghost">Docs</MotionButton>
-              <MotionButton>Request demo</MotionButton>
-            </div>
-          </div>
-        </Container>
-      </header>
+      <SiteHeader />
 
       <HeroSection />
 
