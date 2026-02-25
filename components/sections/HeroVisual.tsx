@@ -6,11 +6,14 @@ import {
   useMotionValue,
   useSpring,
   useMotionTemplate,
+  useScroll,
+  useTransform,
 } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function HeroVisual() {
   const ref = useRef<HTMLDivElement | null>(null);
+  const [pinStartY, setPinStartY] = useState<number>(Number.POSITIVE_INFINITY);
 
   // Motion values for rotation
   const rx = useMotionValue(0);
@@ -19,6 +22,52 @@ export function HeroVisual() {
   // Smooth springs
   const srx = useSpring(rx, { stiffness: 420, damping: 32, mass: 0.9 });
   const sry = useSpring(ry, { stiffness: 420, damping: 32, mass: 0.9 });
+
+  const { scrollY } = useScroll();
+
+  const scrollScale = useTransform(scrollY, [0, 1500], [1, 2]);
+
+  const sScale = useSpring(scrollScale, {
+    stiffness: 220,
+    damping: 30,
+    mass: 0.8,
+  });
+
+  useEffect(() => {
+    const updatePinStart = () => {
+      const el = ref.current;
+      if (!el) return;
+
+      const headerEl = document.querySelector("header");
+      const headerBottom = headerEl
+        ? headerEl.getBoundingClientRect().bottom
+        : 0;
+      const startBeforeHeaderPx = 90;
+      const triggerLine = headerBottom + startBeforeHeaderPx;
+      const rect = el.getBoundingClientRect();
+      const nextPinStartY = window.scrollY + rect.top - triggerLine;
+
+      setPinStartY(Math.max(0, nextPinStartY));
+
+    };
+
+    updatePinStart();
+    window.addEventListener("resize", updatePinStart);
+    return () => window.removeEventListener("resize", updatePinStart);
+  }, []);
+
+  // Scroll normally until image top is near the header, then pin for 500px before release.
+  const followAfterPx = 200;
+  const delayedFollowY = useTransform(scrollY, (value) => {
+    const relative = value - pinStartY;
+    if (relative <= 0) return 0;
+    return Math.min(relative, followAfterPx);
+  });
+  const sY = useSpring(delayedFollowY, {
+    stiffness: 220,
+    damping: 30,
+    mass: 0.8,
+  });
 
   // For optional shine
   const mx = useMotionValue(0);
@@ -74,6 +123,8 @@ export function HeroVisual() {
         style={{
           rotateX: srx,
           rotateY: sry,
+          scale: sScale,
+          y: sY,
           transformStyle: "preserve-3d",
           willChange: "transform",
         }}
@@ -94,17 +145,16 @@ export function HeroVisual() {
           />
         </div>
 
-       
-          <Image
-            src="/dashboard2.png"
-            alt="Aurelia dashboard preview"
-            width={1120}
-            height={840}
-            style={{ transform: "translateZ(0px)" }}
-            priority
-            className="h-auto w-full object-contain"
-            draggable={false}
-          />
+        <Image
+          src="/dashboard2.png"
+          alt="Aurelia dashboard preview"
+          width={1120}
+          height={840}
+          style={{ transform: "translateZ(0px)" }}
+          priority
+          className="h-auto w-full object-contain"
+          draggable={false}
+        />
       </motion.div>
     </div>
   );
